@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders - Mahavir Innovative Exports</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body style="background:#fff;">
+
+<div class="public-navbar">
+  <a class="brand-lockup" href="{% url 'home' %}">
+    <div class="logo-mark">MI</div>
+    <div>
+      <div class="company-name">Mahavir Innovative Exports</div>
+      <div class="company-sub">Pvt Ltd</div>
+    </div>
+  </a>
+  <nav class="d-none d-md-flex align-items-center">
+    <a href="{% url 'shop' %}">Shop</a>
+    <a href="{% url 'customer_logout' %}">Logout</a>
+  </nav>
+</div>
+
+<section class="section">
+  <div class="section-head">
+    <div class="eyebrow-sm">Hello, {{ user.first_name|default:user.username }}</div>
+    <h2 class="brand-font">My Orders</h2>
+  </div>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-success" role="alert">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div style="max-width:900px; margin:0 auto;">
+    {% if orders %}
+      {% for order in orders %}
+      <div class="panel mb-3">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <div class="fw-semibold mono">{{ order.order_no }}</div>
+            <div class="text-muted small">{{ order.created_at|date:"d M Y, h:i A" }}</div>
+          </div>
+          <span class="order-badge badge-order-{{ order.status }}">{{ order.get_status_display }}</span>
+        </div>
+        <table class="table mb-0 mt-2">
+          {% for item in order.items.all %}
+          <tr>
+            <td>{{ item.product.name }} <span class="text-muted small">x {{ item.quantity }}</span></td>
+            <td class="text-end mono">₹{{ item.amount|floatformat:0 }}</td>
+          </tr>
+          {% endfor %}
+          <tr class="fw-bold border-top">
+            <td>Total ({{ order.get_payment_method_display }})</td>
+            <td class="text-end mono">₹{{ order.total_amount|floatformat:0 }}</td>
+          </tr>
+        </table>
+        {% if order.status == "rejected" and order.admin_remark %}
+          <div class="text-danger small mt-2">Reason: {{ order.admin_remark }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted text-center py-4">You haven't placed any orders yet. <a href="{% url 'shop' %}">Start shopping →</a></p>
+    {% endif %}
+  </div>
+</section>
+
+<footer class="public-footer">
+  <div>&copy; {% now "Y" %} Mahavir Innovative Exports Private Limited. All rights reserved.</div>
+</footer>
+
+</body>
+</html>

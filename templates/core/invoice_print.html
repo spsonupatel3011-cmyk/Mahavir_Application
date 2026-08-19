@@ -1,0 +1,195 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tax Invoice {{ invoice.invoice_no }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;}
+  body{font-family:'Work Sans', sans-serif; color:#161c2b; margin:0; padding:34px; background:#fff; font-size:13px;}
+  .brand-font{font-family:'Fraunces', Georgia, serif;}
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  .sheet{max-width:820px; margin:0 auto; border:1.5px solid #0f2149;}
+
+  .top-band{background:#0f2149; color:#fff; padding:14px 22px; display:flex; align-items:center; justify-content:space-between;}
+  .top-band .co-block{display:flex; align-items:center; gap:12px;}
+  .top-band .logo-mark{width:42px;height:42px;border-radius:9px;background:#d6a13a;color:#0a1732;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem;flex-shrink:0;}
+  .top-band .logo-img{height:44px; width:auto; border-radius:6px; background:#fff; padding:3px;}
+  .top-band .co-name{font-size:1.15rem; font-weight:700;}
+  .top-band .co-tagline{font-size:.68rem; letter-spacing:.06em; color:#e9c778; text-transform:uppercase;}
+  .top-band .invoice-tag{text-align:right;}
+  .top-band .invoice-tag .tt{font-family:'Fraunces',Georgia,serif; font-size:1.05rem; letter-spacing:.05em;}
+  .top-band .invoice-tag .num{font-size:.85rem; color:#e9c778; margin-top:2px;}
+
+  .co-strip{padding:10px 22px; font-size:.78rem; color:#4c5670; border-bottom:1px solid #e1e4ee; line-height:1.5;}
+
+  .meta-table{width:100%; border-collapse:collapse;}
+  .meta-table td{border:1px solid #e1e4ee; padding:10px 14px; vertical-align:top; font-size:.8rem;}
+  .meta-table .lbl{font-size:.66rem; text-transform:uppercase; letter-spacing:.07em; color:#8891a8; display:block; margin-bottom:4px;}
+  .meta-table .party-name{font-weight:700; font-size:.88rem; margin-bottom:2px;}
+
+  table.items{width:100%; border-collapse:collapse; margin-top:0;}
+  table.items th{background:#e8ecf6; text-align:left; padding:8px 10px; font-size:.68rem; text-transform:uppercase; letter-spacing:.04em; color:#161c2b; border:1px solid #e1e4ee;}
+  table.items td{padding:8px 10px; border:1px solid #e1e4ee; font-size:.82rem;}
+  .text-end{text-align:right;}
+  .text-center{text-align:center;}
+
+  .totals-row td{border:1px solid #e1e4ee; padding:7px 10px; font-size:.82rem;}
+  .totals-row.grand td{font-weight:700; font-size:.95rem; background:#f5f6fa;}
+
+  .words-box{padding:10px 14px; border:1px solid #e1e4ee; border-top:none; font-size:.8rem;}
+  .words-box .lbl{font-size:.66rem; text-transform:uppercase; letter-spacing:.07em; color:#8891a8; display:block; margin-bottom:2px;}
+
+  .bottom-grid{display:flex; border-top:none;}
+  .bottom-grid .col{flex:1; border:1px solid #e1e4ee; border-top:none; padding:14px; font-size:.78rem;}
+  .bottom-grid .col h4{font-size:.66rem; text-transform:uppercase; letter-spacing:.07em; color:#8891a8; margin:0 0 8px 0;}
+  .bottom-grid .col p{margin:0 0 4px 0; line-height:1.5;}
+  .sign-box{text-align:right; display:flex; flex-direction:column; justify-content:space-between;}
+  .sign-box .for-line{font-size:.78rem; margin-bottom:44px;}
+  .sign-box .sig-line{font-size:.78rem; font-weight:600; border-top:1px solid #161c2b; padding-top:6px; margin-left:auto; width:70%;}
+
+  .footer-note{text-align:center; font-size:.72rem; color:#8891a8; padding:12px; border:1px solid #e1e4ee; border-top:none;}
+
+  .print-bar{max-width:820px; margin:0 auto 16px auto; display:flex; justify-content:flex-end;}
+  .print-btn{padding:9px 20px;background:#0f2149;color:#fff;border:none;border-radius:7px;cursor:pointer;font-weight:600;font-size:.85rem;}
+  @media print{ .print-bar{display:none;} body{padding:0;} .sheet{border:none; max-width:100%;} }
+</style>
+</head>
+<body>
+
+<div class="print-bar">
+  <button class="print-btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+</div>
+
+<div class="sheet">
+
+  <div class="top-band">
+    <div class="co-block">
+      {% if company.logo %}
+        <img class="logo-img" src="{{ company.logo.url }}" alt="logo">
+      {% else %}
+        <div class="logo-mark">MI</div>
+      {% endif %}
+      <div>
+        <div class="co-name brand-font">{{ company.name|default:"Mahavir Innovative Exports Private Limited" }}</div>
+        <div class="co-tagline">{{ company.tagline|default:"Innovative Export Solutions, Global Connections" }}</div>
+      </div>
+    </div>
+    <div class="invoice-tag">
+      <div class="tt">TAX INVOICE</div>
+      <div class="num mono">{{ invoice.invoice_no }}</div>
+    </div>
+  </div>
+
+  <div class="co-strip">
+    {{ company.address }}{% if company.city %}, {{ company.city }}{% endif %}{% if company.state %}, {{ company.state }}{% endif %}{% if company.pincode %} - {{ company.pincode }}{% endif %}<br>
+    {% if company.gst_no %}GST No &ndash; {{ company.gst_no }}{% endif %}
+    {% if company.phone %} &nbsp;|&nbsp; Contact: {{ company.phone }}{% endif %}
+    {% if company.email %} &nbsp;|&nbsp; {{ company.email }}{% endif %}
+    &nbsp;|&nbsp; State: {{ company.state|default:"Gujarat" }}
+  </div>
+
+  <table class="meta-table">
+    <tr>
+      <td style="width:33%;">
+        <span class="lbl">Consignee (Ship to)</span>
+        <div class="party-name">{{ invoice.consignee_name }}</div>
+        <div>{{ invoice.consignee_address }}</div>
+        {% if invoice.customer.gst_no %}<div>GSTIN/UIN: {{ invoice.customer.gst_no }}</div>{% endif %}
+      </td>
+      <td style="width:33%;">
+        <span class="lbl">Buyer (Bill to)</span>
+        <div class="party-name">{{ invoice.customer.name }}</div>
+        <div>{{ invoice.customer.address }}</div>
+        {% if invoice.customer.gst_no %}<div>GSTIN/UIN: {{ invoice.customer.gst_no }}</div>{% endif %}
+        {% if invoice.customer.phone %}<div>Phone: {{ invoice.customer.phone }}</div>{% endif %}
+      </td>
+      <td style="width:34%;">
+        <span class="lbl">Invoice No.</span>
+        <div class="mono" style="margin-bottom:8px;">{{ invoice.invoice_no }}</div>
+        <span class="lbl">Dated</span>
+        <div style="margin-bottom:8px;">{{ invoice.date|date:"d-M-y" }}</div>
+        {% if invoice.due_date %}
+        <span class="lbl">Due Date</span>
+        <div>{{ invoice.due_date|date:"d-M-y" }}</div>
+        {% endif %}
+      </td>
+    </tr>
+  </table>
+
+  <table class="items">
+    <thead>
+      <tr>
+        <th style="width:6%;">Sl No.</th>
+        <th>Description of Goods</th>
+        <th style="width:12%;">HSN/SAC</th>
+        <th class="text-end" style="width:12%;">Quantity</th>
+        <th class="text-end" style="width:14%;">Rate</th>
+        <th class="text-end" style="width:16%;">Amount</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for item in invoice.items.all %}
+      <tr>
+        <td class="text-center">{{ forloop.counter }}</td>
+        <td>{{ item.description }}</td>
+        <td>{{ item.hsn_code }}</td>
+        <td class="text-end">{{ item.kg }} Kg</td>
+        <td class="text-end">₹{{ item.rate_per_kg }} / Kg</td>
+        <td class="text-end">₹{{ item.amount|floatformat:2 }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <table class="items" style="border-top:none;">
+    <tr class="totals-row"><td colspan="5">Subtotal</td><td class="text-end">₹{{ invoice.subtotal|floatformat:2 }}</td></tr>
+    {% if invoice.gst_percent %}
+    <tr class="totals-row"><td colspan="5">GST ({{ invoice.gst_percent }}%)</td><td class="text-end">₹{{ invoice.tax_amount|floatformat:2 }}</td></tr>
+    {% endif %}
+    <tr class="totals-row grand"><td colspan="5">Total</td><td class="text-end">₹{{ invoice.total_amount|floatformat:2 }}</td></tr>
+    <tr class="totals-row"><td colspan="5">Received</td><td class="text-end">₹{{ invoice.received_amount|floatformat:2 }}</td></tr>
+    <tr class="totals-row"><td colspan="5" style="font-weight:600;">Balance Due</td><td class="text-end" style="font-weight:600;">₹{{ invoice.pending_amount|floatformat:2 }}</td></tr>
+  </table>
+
+  <div class="words-box">
+    <span class="lbl">Amount Chargeable (in words)</span>
+    {{ amount_in_words }}
+  </div>
+
+  {% if not invoice.gst_percent %}
+  <div class="words-box" style="border-top:none;">
+    <span class="lbl">Tax Amount (in words)</span>
+    NIL
+  </div>
+  {% endif %}
+
+  <div class="bottom-grid">
+    <div class="col">
+      <h4>Declaration</h4>
+      <p>We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.</p>
+      {% if bank %}
+        <h4 style="margin-top:14px;">Company's Bank Details</h4>
+        <p>Bank Name: {{ bank.bank_name }}</p>
+        <p>A/c No.: {{ bank.account_no }}</p>
+        <p>Branch &amp; IFSC Code: {{ bank.branch }}{% if bank.branch %} &amp; {% endif %}{{ bank.ifsc_code }}</p>
+        {% if bank.upi_id %}<p>UPI: {{ bank.upi_id }}</p>{% endif %}
+      {% endif %}
+    </div>
+    <div class="col sign-box">
+      <div class="for-line">for {{ company.name|default:"Mahavir Innovative Exports Private Limited" }}</div>
+      <div class="sig-line">Authorised Signatory</div>
+    </div>
+  </div>
+
+  {% if invoice.notes %}
+  <div class="footer-note" style="text-align:left;"><strong>Notes:</strong> {{ invoice.notes }}</div>
+  {% endif %}
+
+  <div class="footer-note">This is a Computer Generated Invoice</div>
+
+</div>
+
+</body>
+</html>

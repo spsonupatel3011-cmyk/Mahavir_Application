@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% block title %}Delete - Mahavir Innovative Exports{% endblock %}
+{% block page_eyebrow %}Confirm Delete{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:520px;">
+  <div class="panel-title">Delete Record</div>
+  <p>Are you sure you want to delete <strong>{{ object }}</strong>? This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="javascript:history.back()" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

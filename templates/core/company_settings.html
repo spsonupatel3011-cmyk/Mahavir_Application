@@ -1,0 +1,39 @@
+{% extends "core/base.html" %}
+{% block title %}Company Settings{% endblock %}
+{% block page_eyebrow %}Settings{% endblock %}
+{% block content %}
+<h2 class="brand-font mb-3">🏦 Company &amp; Bank Details</h2>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="panel mb-3">
+    <div class="panel-title">Company Details</div>
+    <div class="row g-3">
+      {% for field in form %}
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel mb-3">
+    <div class="panel-title">Bank Accounts</div>
+    {{ formset.management_form }}
+    {% for bform in formset %}
+      <div class="row g-3 border-bottom pb-3 mb-3">
+        {{ bform.id }}
+        {% for field in bform.visible_fields %}
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">{{ field.label }}</label>
+            {{ field }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <button type="submit" class="btn btn-forest">Save</button>
+</form>
+{% endblock %}

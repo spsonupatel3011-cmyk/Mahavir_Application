@@ -1,0 +1,32 @@
+{% extends "core/base.html" %}
+{% block title %}Labour{% endblock %}
+{% block page_eyebrow %}Labour{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="brand-font mb-0">👷 Labour</h2>
+  <a href="{% url 'labour_add' %}" class="btn btn-copper">+ Add Labour</a>
+</div>
+<div class="panel">
+  <table class="table table-hover mb-0">
+    <thead><tr><th>Name</th><th>Designation</th><th class="text-end">Monthly Salary</th><th class="text-end">Paid (This Month)</th><th class="text-end">Remaining</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td>{{ row.labour.name }}</td>
+        <td>{{ row.labour.designation }}</td>
+        <td class="text-end">₹{{ row.labour.monthly_salary|floatformat:2 }}</td>
+        <td class="text-end">₹{{ row.paid|floatformat:2 }}</td>
+        <td class="text-end {% if row.remaining > 0 %}text-danger{% endif %}">₹{{ row.remaining|floatformat:2 }}</td>
+        <td>{% if row.labour.active %}<span class="badge badge-status-paid">Active</span>{% else %}<span class="badge badge-status-unpaid">Inactive</span>{% endif %}</td>
+        <td class="text-end">
+          <a href="{% url 'labour_edit' row.labour.pk %}" class="btn btn-sm btn-outline-forest">Edit</a>
+          <a href="{% url 'labour_delete' row.labour.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="text-muted text-center py-4">No labour records yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,289 @@
+{% extends "core/base.html" %}
+{% block title %}Dashboard - Mahavir Innovative Exports{% endblock %}
+{% block page_eyebrow %}Dashboard{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-3">
+  <div>
+    <h2 class="brand-font mb-0">{{ summary.month_name }} {{ summary.year }}</h2>
+    <div class="text-muted small">Complete monthly business snapshot</div>
+  </div>
+  <form method="get" class="d-flex gap-2">
+    <select name="month" class="form-select form-select-sm" style="width:140px;">
+      {% for i in "123456789012"|make_list %}{% endfor %}
+      {% for m_num, m_name in form.fields.month.choices %}
+        <option value="{{ m_num }}" {% if m_num|stringformat:"s" == summary.month|stringformat:"s" %}selected{% endif %}>{{ m_name }}</option>
+      {% endfor %}
+    </select>
+    <select name="year" class="form-select form-select-sm" style="width:110px;">
+      {% for y in years %}
+        <option value="{{ y }}" {% if y == summary.year %}selected{% endif %}>{{ y }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-forest">View</button>
+  </form>
+</div>
+
+{% if pending_orders_count %}
+<div class="alert alert-warning no-print d-flex justify-content-between align-items-center flex-wrap gap-2">
+  <div>🛒 <strong>{{ pending_orders_count }}</strong> online order{{ pending_orders_count|pluralize }} waiting for your approval.</div>
+  <a href="{% url 'order_list' %}?status=pending" class="btn btn-sm btn-forest">Review Orders →</a>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="label">Total Sales</div>
+      <div class="value">₹{{ summary.total_sales|floatformat:0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card accent-danger">
+      <div class="label">Total Expenses</div>
+      <div class="value">₹{{ summary.total_expenses|floatformat:0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card accent-copper">
+      <div class="label">Net Profit</div>
+      <div class="value">₹{{ summary.net_profit|floatformat:0 }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="label">Pending Payment</div>
+      <div class="value">₹{{ summary.total_pending|floatformat:0 }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="label">Garlic Purchased</div>
+      <div class="value">{{ summary.garlic_total_kg|floatformat:0 }} Kg</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="label">Production (Finished)</div>
+      <div class="value">{{ summary.total_finished|floatformat:0 }} Kg</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="label">Waste</div>
+      <div class="value">{{ summary.total_waste|floatformat:0 }} Kg</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="stat-card">
+      <div class="label">Waste %</div>
+      <div class="value">{{ summary.waste_percent }}%</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4">
+    <div class="stat-card accent-copper">
+      <div class="label">Pending Online Orders</div>
+      <div class="value">{{ pending_orders_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="stat-card">
+      <div class="label">Online Orders This Month</div>
+      <div class="value">{{ online_orders_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4">
+    <div class="stat-card">
+      <div class="label">Online Orders Value</div>
+      <div class="value">₹{{ online_orders_amount|floatformat:0 }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="panel chart-panel h-100">
+      <div class="panel-title">Sales vs Expenses — Last 6 Months</div>
+      <canvas id="trendChart"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel chart-panel h-100">
+      <div class="panel-title">Expense Breakdown — {{ summary.month_name }}</div>
+      {% if expense_labels %}
+      <canvas id="expenseChart"></canvas>
+      {% else %}
+      <p class="text-muted small mb-0">No expenses recorded for this month yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-title">Income / Sales</div>
+      <table class="table mb-0">
+        <tr><td>Total Invoice Sales</td><td class="text-end fw-semibold">₹{{ summary.total_sales|floatformat:2 }}</td></tr>
+        <tr><td>Total Received</td><td class="text-end fw-semibold text-success">₹{{ summary.total_received|floatformat:2 }}</td></tr>
+        <tr><td>Pending Payment</td><td class="text-end fw-semibold text-danger">₹{{ summary.total_pending|floatformat:2 }}</td></tr>
+        <tr><td>Invoices this month</td><td class="text-end fw-semibold">{{ summary.invoice_count }}</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-title">Raw Material</div>
+      <table class="table mb-0">
+        <tr><td>Garlic Purchase (Kg)</td><td class="text-end fw-semibold">{{ summary.garlic_total_kg|floatformat:2 }}</td></tr>
+        <tr><td>Garlic Purchase Amount</td><td class="text-end fw-semibold">₹{{ summary.garlic_total_amount|floatformat:2 }}</td></tr>
+        <tr><td>Other Raw Material / Packing</td><td class="text-end fw-semibold">₹{{ summary.other_purchase_amount|floatformat:2 }}</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-7">
+    <div class="panel h-100">
+      <div class="panel-title">Monthly Expenses</div>
+      <table class="table mb-0">
+        {% for code, data in summary.expense_by_category.items %}
+        <tr><td>{{ data.label }}</td><td class="text-end">₹{{ data.amount|floatformat:2 }}</td></tr>
+        {% endfor %}
+        <tr><td>Labour Salary Paid</td><td class="text-end">₹{{ summary.labour_salary_paid|floatformat:2 }}</td></tr>
+        <tr class="fw-bold border-top"><td>Total Expenses</td><td class="text-end">₹{{ summary.total_expenses|floatformat:2 }}</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel h-100">
+      <div class="panel-title">Recent Invoices</div>
+      {% if recent_invoices %}
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Invoice #</th><th>Customer</th><th class="text-end">Amount</th></tr></thead>
+        <tbody>
+        {% for inv in recent_invoices %}
+          <tr onclick="window.location='{% url 'invoice_detail' inv.pk %}'" style="cursor:pointer;">
+            <td class="mono">{{ inv.invoice_no }}</td>
+            <td>{{ inv.customer.name }}</td>
+            <td class="text-end">₹{{ inv.total_amount|floatformat:0 }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="text-muted small mb-0">No invoices yet this period.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-12">
+    <div class="panel h-100">
+      <div class="panel-title">Recent Online Orders</div>
+      {% if recent_orders %}
+      <table class="table table-hover mb-0">
+        <thead><tr><th>Order #</th><th>Customer</th><th class="text-end">Amount</th><th>Payment</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for o in recent_orders %}
+          <tr onclick="window.location='{% url 'order_detail' o.pk %}'" style="cursor:pointer;">
+            <td class="mono">{{ o.order_no }}</td>
+            <td>{{ o.customer.name }}</td>
+            <td class="text-end">₹{{ o.total_amount|floatformat:0 }}</td>
+            <td>{{ o.get_payment_method_display }}</td>
+            <td><span class="order-badge badge-order-{{ o.status }}">{{ o.get_status_display }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="text-muted small mb-0">No online orders yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="mt-4">
+  <a href="{% url 'invoice_add' %}" class="btn btn-copper me-2">+ New Invoice</a>
+  <a href="{% url 'garlic_purchase_add' %}" class="btn btn-outline-forest me-2">+ Garlic Purchase</a>
+  <a href="{% url 'production_add' %}" class="btn btn-outline-forest me-2">+ Production Entry</a>
+  <a href="{% url 'expense_add' %}" class="btn btn-outline-forest me-2">+ Expense</a>
+  <a href="{% url 'product_add' %}" class="btn btn-outline-forest me-2">+ Product</a>
+  <a href="{% url 'order_list' %}" class="btn btn-outline-forest">View Online Orders</a>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+const trendCtx = document.getElementById('trendChart');
+if (trendCtx) {
+  new Chart(trendCtx, {
+    type: 'line',
+    data: {
+      labels: {{ trend_labels|safe }},
+      datasets: [
+        {
+          label: 'Sales',
+          data: {{ trend_sales|safe }},
+          borderColor: '#0f2149',
+          backgroundColor: 'rgba(15,33,73,0.08)',
+          tension: 0.35,
+          fill: true,
+        },
+        {
+          label: 'Expenses',
+          data: {{ trend_expenses|safe }},
+          borderColor: '#b3432b',
+          backgroundColor: 'rgba(179,67,43,0.06)',
+          tension: 0.35,
+          fill: true,
+        },
+        {
+          label: 'Net Profit',
+          data: {{ trend_profit|safe }},
+          borderColor: '#d6a13a',
+          backgroundColor: 'transparent',
+          borderDash: [5, 4],
+          tension: 0.35,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } },
+      scales: { y: { ticks: { callback: (v) => '₹' + v.toLocaleString('en-IN') } } },
+    },
+  });
+}
+
+const expenseCtx = document.getElementById('expenseChart');
+if (expenseCtx) {
+  new Chart(expenseCtx, {
+    type: 'doughnut',
+    data: {
+      labels: {{ expense_labels|safe }},
+      datasets: [{
+        data: {{ expense_values|safe }},
+        backgroundColor: ['#0f2149','#d6a13a','#3d5a94','#b3432b','#7c9074','#98501f','#4c5670','#e9c778','#152a21','#c9d1e6'],
+        borderWidth: 2,
+        borderColor: '#fff',
+      }],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } },
+    },
+  });
+}
+</script>
+{% endblock %}

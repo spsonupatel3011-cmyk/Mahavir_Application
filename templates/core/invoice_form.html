@@ -1,0 +1,131 @@
+{% extends "core/base.html" %}
+{% block title %}{{ title }} - Mahavir Innovative Exports{% endblock %}
+{% block page_eyebrow %}Sales{% endblock %}
+{% block content %}
+<h2 class="brand-font mb-3">{{ form.instance.pk|yesno:"Edit,New" }} Invoice {% if form.instance.invoice_no %}<span class="mono fs-6 text-muted">{{ form.instance.invoice_no }}</span>{% endif %}</h2>
+
+<form method="post">
+  {% csrf_token %}
+  <div class="panel mb-3">
+    <div class="panel-title">Invoice Details</div>
+    <div class="row g-3">
+      {% for field in form %}
+        {% if field.name not in "ship_to_same_as_buyer,ship_to_name,ship_to_address" %}
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="panel mb-3">
+    <div class="panel-title">Consignee (Ship To)</div>
+    <div class="form-check mb-3">
+      {{ form.ship_to_same_as_buyer }}
+      <label class="form-check-label small fw-semibold" for="{{ form.ship_to_same_as_buyer.id_for_label }}">
+        Same as Buyer (Bill To)
+      </label>
+    </div>
+    <div id="ship-to-fields" class="row g-3">
+      <div class="col-md-5">
+        <label class="form-label small fw-semibold">{{ form.ship_to_name.label }}</label>
+        {{ form.ship_to_name }}
+      </div>
+      <div class="col-md-7">
+        <label class="form-label small fw-semibold">{{ form.ship_to_address.label }}</label>
+        {{ form.ship_to_address }}
+      </div>
+    </div>
+  </div>
+
+  <div class="panel mb-3">
+    <div class="panel-title">Items</div>
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}<div class="text-danger small mb-2">{{ formset.non_form_errors }}</div>{% endif %}
+    <table class="table" id="items-table">
+      <thead><tr><th>Description</th><th style="width:110px;">HSN/SAC</th><th style="width:120px;">Kg</th><th style="width:140px;">Rate / Kg</th><th style="width:50px;"></th></tr></thead>
+      <tbody>
+      {% for item_form in formset %}
+        <tr class="item-row">
+          <td>
+            {{ item_form.id }}
+            {{ item_form.description }}
+            {% if item_form.description.errors %}<div class="text-danger small">{{ item_form.description.errors }}</div>{% endif %}
+          </td>
+          <td>{{ item_form.hsn_code }}</td>
+          <td>{{ item_form.kg }}</td>
+          <td>{{ item_form.rate_per_kg }}</td>
+          <td class="text-center">
+            {% if item_form.instance.pk %}
+              <div class="form-check">{{ item_form.DELETE }}<label class="form-check-label small">Del</label></div>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <button type="button" id="add-item-row" class="btn btn-sm btn-outline-forest">+ Add Item</button>
+  </div>
+
+  <button type="submit" class="btn btn-forest">Save Invoice</button>
+  <a href="{% url 'invoice_list' %}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Toggle consignee (ship-to) fields based on the "same as buyer" checkbox
+(function () {
+  const sameChk = document.getElementById('{{ form.ship_to_same_as_buyer.id_for_label }}');
+  const shipFields = document.getElementById('ship-to-fields');
+  function sync() {
+    shipFields.style.display = sameChk.checked ? 'none' : 'flex';
+  }
+  if (sameChk) {
+    sameChk.addEventListener('change', sync);
+    sync();
+  }
+})();
+
+// Dynamically add a new blank item row, cloning the last row + bumping formset indices
+(function () {
+  const addBtn = document.getElementById('add-item-row');
+  const tableBody = document.querySelector('#items-table tbody');
+  const totalFormsInput = document.querySelector('#id_items-TOTAL_FORMS');
+  if (!addBtn || !tableBody || !totalFormsInput) return;
+
+  addBtn.addEventListener('click', function () {
+    const idx = parseInt(totalFormsInput.value, 10);
+    const lastRow = tableBody.querySelector('tr.item-row:last-child');
+    const newRow = lastRow.cloneNode(true);
+
+    newRow.querySelectorAll('input, select, textarea').forEach(function (el) {
+      const newName = el.name.replace(/items-\d+-/, 'items-' + idx + '-');
+      const newId = 'id_' + newName;
+      el.name = newName;
+      el.id = newId;
+      if (el.type === 'checkbox') {
+        el.checked = false;
+      } else if (el.name.endsWith('-id')) {
+        el.value = '';
+      } else if (el.name.endsWith('-hsn_code')) {
+        el.value = '0703';
+      } else if (el.name.endsWith('-description')) {
+        el.value = 'Garlic';
+      } else {
+        el.value = '';
+      }
+    });
+    // Remove any delete checkbox wrapper on the fresh row (it has no instance yet)
+    const delCell = newRow.querySelector('td.text-center');
+    if (delCell) delCell.innerHTML = '';
+
+    tableBody.appendChild(newRow);
+    totalFormsInput.value = idx + 1;
+  });
+})();
+</script>
+{% endblock %}

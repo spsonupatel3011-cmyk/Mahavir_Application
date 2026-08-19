@@ -1,0 +1,170 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ company.name|default:"Mahavir Innovative Exports Pvt Ltd" }} — Global Trade Partner</title>
+<meta name="description" content="{{ company.name|default:'Mahavir Innovative Exports Pvt Ltd' }} — Innovative export solutions & global connections. Agriculture products, sea freight & worldwide logistics.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body style="background:#fff;">
+
+<div class="public-navbar">
+  <a class="brand-lockup" href="{% url 'home' %}">
+    <div class="logo-mark">MI</div>
+    <div>
+      <div class="company-name">Mahavir Innovative Exports</div>
+      <div class="company-sub">Pvt Ltd</div>
+    </div>
+  </a>
+  <nav class="d-none d-md-flex align-items-center">
+    <a href="#products">Shop</a>
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+    {% if user.is_authenticated and not user.is_staff %}
+      <a href="{% url 'my_orders' %}">My Orders</a>
+    {% elif not user.is_authenticated %}
+      <a href="{% url 'customer_register' %}">Register</a>
+      <a href="{% url 'customer_login' %}">Login</a>
+    {% endif %}
+    <a class="cart-link" href="{% url 'cart_view' %}">🛒{% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}</a>
+    <a class="btn-login" href="{% url 'login' %}">Staff Login</a>
+  </nav>
+  <a class="cart-link d-md-none" href="{% url 'cart_view' %}">🛒{% if cart_count %}<span class="cart-badge">{{ cart_count }}</span>{% endif %}</a>
+</div>
+
+<section class="hero">
+  <div class="eyebrow">We Export Quality, We Import Trust</div>
+  <h1>Innovative Export Solutions,<br><span class="accent">Global Connections</span></h1>
+  <p class="lede">{{ company.name|default:"Mahavir Innovative Exports Private Limited" }} connects Indian agriculture and produce with buyers across the world — reliable sourcing, careful handling, and on-time ocean &amp; air shipment, every time.</p>
+  <div class="hero-ctas">
+    <a href="#contact" class="btn btn-copper">Get a Quote</a>
+    <a href="#services" class="btn btn-outline-light">Our Services</a>
+  </div>
+  <div class="stat-strip">
+    <div class="box"><div class="num">Both Sides</div><div class="lbl">Import &amp; Export</div></div>
+    <div class="box"><div class="num">Ocean &amp; Air</div><div class="lbl">Shipment Modes</div></div>
+    <div class="box"><div class="num">Worldwide</div><div class="lbl">Global Network</div></div>
+  </div>
+  <div class="hero-strap">"Your Reliable Partner in Global Trade"</div>
+</section>
+
+<section class="section" id="products">
+  <div class="section-head">
+    <div class="eyebrow-sm">Shop Online</div>
+    <h2 class="brand-font">Our Garlic Products</h2>
+    <p>Fresh, export-quality garlic products — order online, pay on delivery or via UPI / bank transfer.</p>
+  </div>
+  <div class="row g-4">
+    {% for p in products %}
+    <div class="col-6 col-md-4 col-lg-3">
+      <div class="product-card">
+        <div class="product-img">
+          {% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.name }}">{% else %}🧄{% endif %}
+        </div>
+        <div class="product-body">
+          <h3>{{ p.name }}</h3>
+          <p>{{ p.short_description }}</p>
+          <div class="price">₹{{ p.price|floatformat:0 }} / {{ p.get_unit_display }}</div>
+          <form method="post" action="{% url 'cart_add' p.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'home' %}#products">
+            <input type="hidden" name="quantity" value="{{ p.min_order_qty }}">
+            <button type="submit" class="btn btn-copper btn-sm w-100">Add to Cart</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-muted text-center">Products coming soon.</p>
+    {% endfor %}
+  </div>
+  {% if products %}
+  <div class="text-center mt-4"><a href="{% url 'shop' %}" class="btn btn-outline-forest">View Full Shop &amp; Cart →</a></div>
+  {% endif %}
+</section>
+
+<section class="section" id="services">
+  <div class="section-head">
+    <div class="eyebrow-sm">What We Do</div>
+    <h2 class="brand-font">Our Services</h2>
+    <p>End-to-end export &amp; trade support, from sourcing to the buyer's port.</p>
+  </div>
+  <div class="service-grid">
+    <div class="service-card">
+      <div class="icon">🌿</div>
+      <h3>Agriculture Related Products</h3>
+      <p>Sourcing and export of garlic and other agricultural produce, quality-checked and export-ready.</p>
+    </div>
+    <div class="service-card">
+      <div class="icon">🚢</div>
+      <h3>Sea Freight</h3>
+      <p>Reliable ocean shipment tie-ups for bulk and container cargo to ports worldwide.</p>
+    </div>
+    <div class="service-card">
+      <div class="icon">🌐</div>
+      <h3>Global Network</h3>
+      <p>A trusted network of partners and buyers connecting Indian exports to global markets.</p>
+    </div>
+    <div class="service-card">
+      <div class="icon">↔️</div>
+      <h3>Both Sides Shipment</h3>
+      <p>Complete import and export handling — documentation, logistics, and delivery both ways.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section band-dark" id="about">
+  <div class="section-head">
+    <div class="eyebrow-sm">About Us</div>
+    <h2 class="brand-font">Committed to Excellence in Every Shipment</h2>
+    <p>We believe global trade should be simple, transparent and dependable — that's the standard we hold every shipment to.</p>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="section-head">
+    <div class="eyebrow-sm">Get In Touch</div>
+    <h2 class="brand-font">Contact Us</h2>
+    <p>Have goods to export or an order to place? Reach out — we'll get back to you quickly.</p>
+  </div>
+  <div class="contact-strip" style="max-width:900px;">
+    <div class="item" style="color:var(--forest-dark);">
+      <div class="ic">📞</div>
+      <div>
+        <div class="lbl" style="color:var(--ink-soft);">Dhimant Patel</div>
+        <div class="val">{{ company.phone|default:"9104243596 / 9016320549" }}</div>
+      </div>
+    </div>
+    <div class="item" style="color:var(--forest-dark);">
+      <div class="ic">✉️</div>
+      <div>
+        <div class="lbl" style="color:var(--ink-soft);">Email</div>
+        <div class="val">{{ company.email|default:"Mahavirinnovativeexport@gmail.com" }}</div>
+      </div>
+    </div>
+    <div class="item" style="color:var(--forest-dark);">
+      <div class="ic">📍</div>
+      <div>
+        <div class="lbl" style="color:var(--ink-soft);">Address</div>
+        <div class="val">{{ company.city|default:"Himatnagar" }}, {{ company.state|default:"Gujarat" }}{% if company.pincode %} - {{ company.pincode }}{% endif %}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-band">COMMITTED TO EXCELLENCE IN EVERY SHIPMENT</div>
+
+<footer class="public-footer">
+  <div>&copy; {% now "Y" %} {{ company.name|default:"Mahavir Innovative Exports Private Limited" }}. All rights reserved.</div>
+  {% if company.gst_no %}<div class="mt-1">GST No: {{ company.gst_no }}</div>{% endif %}
+  <div class="mt-2"><a href="{% url 'customer_login' %}">Customer Login</a> &middot; <a href="{% url 'login' %}">Staff / Business Login →</a></div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,36 @@
+{% extends "core/base.html" %}
+{% block title %}Online Orders{% endblock %}
+{% block page_eyebrow %}Online Orders{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h2 class="brand-font mb-0">Online Orders</h2>
+  <div class="d-flex gap-2">
+    <a href="{% url 'order_list' %}" class="btn btn-sm {% if not status %}btn-forest{% else %}btn-outline-forest{% endif %}">All</a>
+    {% for code, label in status_choices %}
+      <a href="{% url 'order_list' %}?status={{ code }}" class="btn btn-sm {% if status == code %}btn-forest{% else %}btn-outline-forest{% endif %}">
+        {{ label }}{% if code == "pending" and pending_count %} ({{ pending_count }}){% endif %}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+<div class="panel">
+  <table class="table table-hover mb-0">
+    <thead><tr><th>Order No.</th><th>Customer</th><th>Date</th><th class="text-end">Amount</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for o in objects %}
+      <tr onclick="window.location='{% url 'order_detail' o.pk %}'" style="cursor:pointer;">
+        <td class="mono">{{ o.order_no }}</td>
+        <td>{{ o.customer.name }}</td>
+        <td>{{ o.created_at|date:"d M Y" }}</td>
+        <td class="text-end">₹{{ o.total_amount|floatformat:0 }}</td>
+        <td>{{ o.get_payment_method_display }}</td>
+        <td><span class="order-badge badge-order-{{ o.status }}">{{ o.get_status_display }}</span></td>
+        <td class="text-end"><a href="{% url 'order_detail' o.pk %}" class="btn btn-sm btn-outline-forest">View</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="text-muted text-center py-4">No online orders yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

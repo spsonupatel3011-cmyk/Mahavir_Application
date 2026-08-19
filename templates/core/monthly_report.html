@@ -1,0 +1,97 @@
+{% extends "core/base.html" %}
+{% block title %}Monthly Report{% endblock %}
+{% block page_eyebrow %}Reports{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-3 no-print">
+  <h2 class="brand-font mb-0">📅 Monthly Report — {{ summary.month_name }} {{ summary.year }}</h2>
+  <form method="get" class="d-flex gap-2">
+    <select name="month" class="form-select form-select-sm" style="width:140px;">
+      {% for m_num, m_name in form.fields.month.choices %}
+        <option value="{{ m_num }}" {% if m_num|stringformat:"s" == summary.month|stringformat:"s" %}selected{% endif %}>{{ m_name }}</option>
+      {% endfor %}
+    </select>
+    <select name="year" class="form-select form-select-sm" style="width:110px;">
+      {% for y in years %}
+        <option value="{{ y }}" {% if y == summary.year %}selected{% endif %}>{{ y }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-sm btn-forest">View</button>
+    <button type="button" onclick="window.print()" class="btn btn-sm btn-copper">🖨️ Print</button>
+  </form>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-3"><div class="stat-card"><div class="label">Total Sales</div><div class="value">₹{{ summary.total_sales|floatformat:0 }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card accent-danger"><div class="label">Total Expenses</div><div class="value">₹{{ summary.total_expenses|floatformat:0 }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card accent-copper"><div class="label">Net Profit</div><div class="value">₹{{ summary.net_profit|floatformat:0 }}</div></div></div>
+  <div class="col-6 col-md-3"><div class="stat-card"><div class="label">Waste %</div><div class="value">{{ summary.waste_percent }}%</div></div></div>
+</div>
+
+<div class="panel mb-3">
+  <div class="panel-title">Particular-wise Summary</div>
+  <table class="table mb-0">
+    <tr><td>Total Sales</td><td class="text-end fw-semibold">₹{{ summary.total_sales|floatformat:2 }}</td></tr>
+    <tr><td>Garlic Purchase</td><td class="text-end">₹{{ summary.garlic_total_amount|floatformat:2 }}</td></tr>
+    <tr><td>Other Raw Material / Packing</td><td class="text-end">₹{{ summary.other_purchase_amount|floatformat:2 }}</td></tr>
+    <tr><td>Labour Salary Paid</td><td class="text-end">₹{{ summary.labour_salary_paid|floatformat:2 }}</td></tr>
+    {% for code, data in summary.expense_by_category.items %}
+    <tr><td>{{ data.label }}</td><td class="text-end">₹{{ data.amount|floatformat:2 }}</td></tr>
+    {% endfor %}
+    <tr class="fw-bold border-top"><td>Total Expenses</td><td class="text-end">₹{{ summary.total_expenses|floatformat:2 }}</td></tr>
+    <tr class="fw-bold" style="color:#b8622e;"><td>Net Profit</td><td class="text-end">₹{{ summary.net_profit|floatformat:2 }}</td></tr>
+  </table>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="panel h-100">
+      <div class="panel-title">Production</div>
+      <table class="table mb-0">
+        <tr><td>Garlic Purchased</td><td class="text-end">{{ summary.total_garlic_purchased_prod|floatformat:2 }} Kg</td></tr>
+        <tr><td>Finished Garlic</td><td class="text-end">{{ summary.total_finished|floatformat:2 }} Kg</td></tr>
+        <tr><td>Waste</td><td class="text-end text-danger">{{ summary.total_waste|floatformat:2 }} Kg</td></tr>
+        <tr><td>Waste %</td><td class="text-end">{{ summary.waste_percent }}%</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="panel h-100">
+      <div class="panel-title">Sales Summary</div>
+      <table class="table mb-0">
+        <tr><td>Total Invoice Sales</td><td class="text-end">₹{{ summary.total_sales|floatformat:2 }}</td></tr>
+        <tr><td>Total Received</td><td class="text-end">₹{{ summary.total_received|floatformat:2 }}</td></tr>
+        <tr><td>Pending Payment</td><td class="text-end text-danger">₹{{ summary.total_pending|floatformat:2 }}</td></tr>
+        <tr><td>Invoice Count</td><td class="text-end">{{ summary.invoice_count }}</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="panel mb-3">
+  <div class="panel-title">Invoices this Month</div>
+  <table class="table mb-0">
+    <thead><tr><th>Invoice #</th><th>Customer</th><th>Date</th><th class="text-end">Total</th><th class="text-end">Received</th></tr></thead>
+    <tbody>
+    {% for inv in invoices %}
+      <tr><td class="mono">{{ inv.invoice_no }}</td><td>{{ inv.customer.name }}</td><td>{{ inv.date }}</td><td class="text-end">₹{{ inv.total_amount|floatformat:2 }}</td><td class="text-end">₹{{ inv.received_amount|floatformat:2 }}</td></tr>
+    {% empty %}
+      <tr><td colspan="5" class="text-muted text-center py-3">No invoices this month.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <div class="panel-title">Garlic Purchases this Month</div>
+  <table class="table mb-0">
+    <thead><tr><th>Date</th><th>Supplier</th><th class="text-end">Kg</th><th class="text-end">Rate</th><th class="text-end">Amount</th></tr></thead>
+    <tbody>
+    {% for p in garlic_purchases %}
+      <tr><td>{{ p.date }}</td><td>{{ p.supplier_name }}</td><td class="text-end">{{ p.kg }}</td><td class="text-end">₹{{ p.rate_per_kg }}</td><td class="text-end">₹{{ p.total_amount|floatformat:2 }}</td></tr>
+    {% empty %}
+      <tr><td colspan="5" class="text-muted text-center py-3">No garlic purchases this month.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
